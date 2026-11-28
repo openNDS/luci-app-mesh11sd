@@ -22,7 +22,7 @@
  *             is shown while such a saved option differs from the running daemon's (status
  *             restart_needed)
  *   cli     - read by the mesh11sd command line each time it runs
- * Keys are password fields. Nothing here reads or shows a key that is not in the config.
+ * Keys are masked text fields. Nothing here reads or shows a key that is not in the config.
  */
 
 /* the driver's country list, as LuCI's wireless page reads it */
@@ -481,9 +481,9 @@ return view.extend({
 	},
 
 	/*
-	 * Text and password fields: turn off browser autocomplete, and only write
+	 * Text and key fields: turn off browser autocomplete, and only write
 	 * a value the user edited. Mesh ID seed is a text field immediately
-	 * followed by Mesh key seed, a password field. On Save & Apply, LuCI
+	 * followed by Mesh key seed, a key field. On Save & Apply, LuCI
 	 * writes any field whose form value differs from the (unset) config, so
 	 * a password manager can commit the LuCI user name (often "root") and a
 	 * saved password as auto_mesh_id and auto_mesh_key.
@@ -523,14 +523,51 @@ return view.extend({
 		return this.when(o, kind);
 	},
 
-	/* a key: a password field, never shown in clear unless the user asks */
+	/* a key: masked text, never shown in clear unless the user asks */
 	keyValue: function(s, tab, name, title, descr, kind) {
 		var o = s.taboption(tab, form.Value, name, title, descr);
 
-		o.password = true;
 		o.rmempty = true;
-		this.protectInput(o, 'new-password');
+		this.protectInput(o, 'off');
+		this.maskInput(o);
 		return this.when(o, kind);
+	},
+
+	/*
+	 * Show a key as dots without a type=password input, so that the browser has no
+	 * password field to offer to save when the form is submitted. The "∗" button, as in
+	 * LuCI's password fields, turns the masking off and on.
+	 */
+	maskInput: function(o) {
+		var render = o.renderWidget;
+
+		o.renderWidget = function(section_id, option_index, cfgvalue) {
+			var node = render.apply(this, [ section_id, option_index, cfgvalue ]);
+			var input = node ? node.querySelector('input') : null;
+
+			if (input) {
+				var group = E('div', { 'class': 'control-group' });
+				var button = E('button', {
+					'class': 'cbi-button cbi-button-neutral',
+					'title': _('Reveal/hide password'),
+					'aria-label': _('Reveal/hide password'),
+					'click': function(ev) {
+						var hidden = input.style.getPropertyValue('-webkit-text-security') == 'disc';
+
+						input.style.setProperty('-webkit-text-security', hidden ? 'none' : 'disc');
+						ev.preventDefault();
+					}
+				}, '∗');
+
+				input.setAttribute('spellcheck', 'false');
+				input.style.setProperty('-webkit-text-security', 'disc');
+				input.parentNode.insertBefore(group, input);
+				group.appendChild(input);
+				group.appendChild(button);
+			}
+			return node;
+		};
+		return o;
 	},
 
 	/* an absolute path, or empty */

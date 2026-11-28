@@ -41,9 +41,9 @@ Services > Mesh11sd has three tabs:
   connect` prints. Destinations without a ULA are plain text.
 * **Settings** - the options of `config mesh11sd 'setup'` in `/etc/config/mesh11sd`, in General,
   Mesh backhaul, Gate and SSID, and Advanced tabs. Every option is optional: the mesh11sd defaults
-  are shown as placeholders and an option is only written when you change it. Keys are password
-  fields. Each option says when a change takes effect, as in "Applying changes" in the mesh11sd
-  README: on Save & Apply, when the wireless and network configuration is built (normally at
+  are shown as placeholders and an option is only written when you change it. Keys are masked
+  text fields, so the browser does not offer to save them as passwords. Each option says when a
+  change takes effect, as in "Applying changes" in the mesh11sd README: on Save & Apply, when the wireless and network configuration is built (normally at
   first configuration), or after a reboot. Save & Apply commits the `mesh11sd` config only; the
   init script's reload trigger then runs `service mesh11sd reload`, so the daemon reads its
   settings again without a restart. The `mesh_params` section is not edited here.
