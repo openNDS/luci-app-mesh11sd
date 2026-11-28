@@ -28,7 +28,9 @@ needs mesh11sd 8 or later (for now 8.0.0_beta1-r77, for `auto_config_test`, the 
 Services > Mesh11sd has three tabs:
 
 * **Status** - `ubus call mesh11sd status` and `ubus call mesh11sd stations`, refreshed every 10
-  seconds: the node (version, service state, node type, label MAC, auto config, portal detect,
+  seconds: a Daemon section (package version, build commit, and the running and installed
+  binary sha256, with a warning when the binary has been replaced since the daemon started),
+  then the node (version, service state, node type, label MAC, auto config, portal detect,
   access points, band, driver, transmit power, loop interval and debug level, with every setup
   value as mesh11sd reports it under "All setup values", which stays open or closed across
   refreshes), then for each mesh interface its mesh ID, radio, channel,

@@ -23,9 +23,18 @@ var DEBUGLEVEL = {
 	'3': _('debug')
 };
 
+/* daemon identity, as apmond Status: running vs installed binary */
+var DAEMON = [
+	[ 'package_version', _('Package version') ],
+	[ 'version', _('Version') ],
+	[ 'build_commit', _('Build commit') ],
+	[ 'running_sha256', _('Running binary sha256') ],
+	[ 'installed_sha256', _('Installed binary sha256') ],
+	[ 'binary_restart_needed', _('Binary restart needed') ]
+];
+
 /* the setup fields shown first, in this order; the rest follow under "All setup values" */
 var SUMMARY = [
-	[ 'version', _('Version') ],
 	[ 'procd_status', _('Service') ],
 	[ 'node_type', _('Node type') ],
 	[ 'label_mac', _('Label MAC') ],
@@ -80,7 +89,7 @@ return view.extend({
 		if (key == 'debuglevel' && DEBUGLEVEL[String(v)]) {
 			return '%s (%s)'.format(v, DEBUGLEVEL[String(v)]);
 		}
-		if (key == 'enabled') {
+		if (key == 'enabled' || key == 'binary_restart_needed') {
 			return (v == 1) ? _('yes') : _('no');
 		}
 		if (key == 'loop_interval' && v !== '') {
@@ -127,6 +136,25 @@ return view.extend({
 	 * too) in a collapsible list. The page is rebuilt on every refresh, so the list
 	 * remembers whether it was open.
 	 */
+	/* Package version, build commit, and the running vs installed binary. */
+	renderDaemon: function(setup) {
+		var self = this;
+		var rows = [];
+
+		DAEMON.forEach(function(f) {
+			if (setup[f[0]] !== undefined && setup[f[0]] !== '') {
+				rows.push([ f[1], self.setupValue(f[0], setup[f[0]]) ]);
+			}
+		});
+		if (!rows.length) {
+			return null;
+		}
+		return E('div', {}, [
+			E('h3', {}, [ _('Daemon') ]),
+			this.renderPairs(rows)
+		]);
+	},
+
 	renderSetup: function(setup) {
 		var self = this;
 		var rows = [];
@@ -246,6 +274,12 @@ return view.extend({
 				_('Could not read the mesh11sd status. Is mesh11sd 8 installed and running?'));
 		}
 
+		if (st.setup && String(st.setup.binary_restart_needed) == '1') {
+			out.push(E('div', { 'class': 'alert-message warning' },
+				_('The mesh11sd binary has been replaced since the daemon started. Restart mesh11sd to run the installed version.')));
+		}
+
+		out.push(this.renderDaemon(st.setup || {}));
 		out.push(this.renderSetup(st.setup || {}));
 
 		ifs = Object.keys(st.mesh_interfaces || {}).sort();
